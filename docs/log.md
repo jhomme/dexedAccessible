@@ -2284,3 +2284,26 @@ untouched, same as every commit this session. Tagged `v0.6.0` with an annotated 
 summarizing the release, pushed both the branch and the tag. No `gh` CLI available in this
 environment to confirm the GitHub Actions run or the published release directly; left that
 for Jim to check.
+
+## 2026-11-28: v0.6.0's Linux CI build failed, no release went out; pinned the runner version
+
+Jim reported CI's Linux build failed and the release didn't happen. No `gh` CLI in this
+environment, but the repo is public, so GitHub's REST API answered without any
+authentication for the run and job data (only the raw log text itself required admin
+credentials I don't have): fetched `https://api.github.com/repos/jhomme/dexedAccessible/actions/runs/46154597793/jobs`
+directly with `curl`, confirming Windows Build and macOS Build both succeeded, Linux Build
+failed, and Publish Release was skipped as a result. The check-runs annotations endpoint
+(`https://api.github.com/repos/jhomme/dexedAccessible/check-runs/141008378737/annotations`)
+gave the exact failing line without needing the log body: line 72 of the workflow file, the
+`cmake -S . -B ./build ...` configure command itself, exited 1. That rules out the new C++
+from this release as the cause, since that would fail at the build line (73) or later, during
+actual compilation, not at configure, and Windows/macOS compiled the same source fine.
+
+`build-linux` runs on `ubuntu-latest`, while the workflow's own `component_version` job is
+pinned to `ubuntu-22.04`. Two commits from 2026-11-10 (see that entry) already had to fix a
+Linux package-list break caused by `ubuntu-latest` moving to a newer Ubuntu release; this
+looks like the same kind of break recurring, not a code regression. Couldn't confirm the
+exact configure-time error without the raw log, which needs admin rights on the repo to
+download. Pinned `build-linux` to `ubuntu-22.04`, matching the known-working job in the same
+file, as a low-risk, reversible fix rather than a confirmed diagnosis. Not yet proven; needs
+a tag push to see whether CI goes green and the release actually publishes.

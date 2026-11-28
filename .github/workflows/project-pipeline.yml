@@ -51,7 +51,7 @@ jobs:
           echo "build_type=${BUILD_TYPE}" >> "$GITHUB_OUTPUT"
 
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     name: "Linux Build"
     environment: default
     if: ${{ vars.SKIP_LINUX != 'true' }}

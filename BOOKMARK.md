@@ -1,26 +1,39 @@
 # Bookmark
 
 ## Where we are
-On `accessibility`, 2026-11-28. Released v0.6.0: the About box version string fix, the
-stale bundle version fix, four new Tab stops (LCD readout, algorithm diagram, both envelope
-displays), and a new Command+/ (Control+/ on Windows) shortcut that announces just the
-focused operator's own routing instead of the full six-operator description. Bumped
-`CMakeLists.txt` to 0.6.0, rewrote `docs/release-notes.md` and the matching README.md
-paragraph. Local build clean, arm64 confirmed on all four targets, bundle version confirmed
-0.6.0 on Standalone/VST3/AU, `DexedTests` passed. Committed `5a31130`, tagged and pushed
-`v0.6.0`. No `gh` CLI available here to confirm the GitHub Actions run or the published
-release directly; Jim should check the Actions and Releases pages himself.
+On `accessibility`, 2026-11-28. v0.6.0 did not actually release: CI's Linux Build job failed
+on the `v0.6.0` tag push, right at the `cmake` configure line, before any compiling started.
+Windows and macOS both built the same code fine, so this isn't a bug in this release's new
+C++. Confirmed this using GitHub's public REST API directly with `curl`, since no `gh` CLI
+is available here and the raw log itself needs admin credentials I don't have, but the run,
+job, and check-run annotation data don't.
 
-Also trimmed CLAUDE.md further today, at Jim's request after he asked why it keeps growing:
-fixed a stale Plan section that still claimed `AlgoDisplay` and `VuMeter` needed
-accessibility handlers, weeks after both were settled, and moved three history-narrative
-passages (the Linux CI package list's Ubuntu 26.04 incident, a removed Nightly-release note,
-and the fork's own origin sentence) into docs/log.md or cut them where already logged there.
-147 lines, down from 169.
+Most likely cause: `build-linux` runs on `ubuntu-latest`, which has been drifting to newer
+Ubuntu releases (same root cause as the 2026-11-10 package-list break). Pinned it to
+`ubuntu-22.04`, matching this same workflow's `component_version` job, which already uses
+that version successfully. This is a reasonable fix, not a confirmed diagnosis; it needs a
+tag push to prove CI goes green and the release actually publishes. Jim approved the change;
+not yet committed.
 
-See docs/Plan.md and docs/log.md for the full detail on all of today's work.
+See docs/Plan.md and docs/log.md, 2026-11-28 entries, for full detail, including the earlier
+v0.6.0 feature work (About box fix, stale bundle version fix, four new Tab stops, the new
+Command+/ shortcut) and the CLAUDE.md trim, both from earlier today and unaffected by this.
 
 ## Before that
+Earlier on 2026-11-28: released v0.6.0 (committed as `5a31130`, tagged and pushed as
+`v0.6.0`): the About box version string fix, the stale bundle version fix, four new Tab
+stops (LCD readout, algorithm diagram, both envelope displays), and a new Command+/
+(Control+/ on Windows) shortcut that announces just the focused operator's own routing
+instead of the full six-operator description. Bumped `CMakeLists.txt` to 0.6.0, rewrote
+`docs/release-notes.md` and the matching README.md paragraph. Local build clean, arm64
+confirmed on all four targets, bundle version confirmed 0.6.0 on Standalone/VST3/AU,
+`DexedTests` passed. Also trimmed CLAUDE.md further that day, at Jim's request after he
+asked why it keeps growing: fixed a stale Plan section that still claimed `AlgoDisplay` and
+`VuMeter` needed accessibility handlers, weeks after both were settled, and moved three
+history-narrative passages into docs/log.md or cut them where already logged there. 147
+lines, down from 169. Superseded above: the release itself turned out not to have actually
+published, since CI's Linux Build job failed.
+
 On 2026-11-17, Jim ran the full `docs/test-plan.md` walkthrough himself, in
 both the standalone app and Logic (VST3 and AU), and filled in a result and note for almost
 every check. Most of it passed clean, including every Command-key jump shortcut, the whole

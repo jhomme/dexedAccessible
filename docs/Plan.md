@@ -369,10 +369,19 @@ None of these are closed off for good; revisit any of them if Jim wants to pick 
   three history-narrative passages (the Linux CI package list's Ubuntu 26.04 incident, a
   removed Nightly-release note, and the fork's own origin sentence) out into docs/log.md or
   cut them where already logged. 147 lines, down from 169. See docs/log.md, 2026-11-28 entry.
-- [x] Release v0.6.0: the About box version string fix, the stale bundle version fix, the
+- [ ] Release v0.6.0: the About box version string fix, the stale bundle version fix, the
   four new Tab stops, and the new Command+/ operator-routing shortcut, all from earlier
   today. Bumped `CMakeLists.txt` to 0.6.0, rewrote `docs/release-notes.md` and the matching
   README.md paragraph. Local build clean, arm64 confirmed on all four targets, bundle
   version confirmed 0.6.0 on Standalone/VST3/AU, `DexedTests` passed. Committed `5a31130`,
-  tagged and pushed `v0.6.0`. Not yet confirmed published on GitHub; no `gh` CLI available
-  to check from here.
+  tagged and pushed `v0.6.0`. CI's Linux Build job failed on the `v0.6.0` tag push; Windows
+  and macOS both succeeded, but the release publish step was skipped as a result, so no
+  GitHub release went out. Left unchecked until a tag push actually publishes. See
+  docs/log.md, 2026-11-28 entry.
+- [ ] Pin `build-linux` in `.github/workflows/project-pipeline.yml` to `ubuntu-22.04` instead
+  of `ubuntu-latest`, to fix the v0.6.0 Linux CI failure above. The failure was at the
+  `cmake` configure line itself, not a compile error from this release's own code changes
+  (Windows and macOS built the same code fine), which points at the runner image rather
+  than our C++. `ubuntu-22.04` is the version already used successfully elsewhere in this
+  same workflow. Not yet confirmed; needs a tag push to prove it fixes CI and lets the
+  release publish. See docs/log.md, 2026-11-28 entry.
