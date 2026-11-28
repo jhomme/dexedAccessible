@@ -1579,6 +1579,26 @@ dial's tooltip, but `AlgoDisplay` itself still has no real accessibility handler
 static tooltip. Also added `VuMeter`/`VuMeterOutput`, in the same no-real-handler state,
 which the Plan section hadn't mentioned at all.
 
+## 2026-11-10: Linux CI build broken by an Ubuntu mirror outage, fixed in two commits
+
+Linux CI stopped installing any of its apt packages at all. Root cause: `libwebkit2gtk-4.1-dev`,
+in the package list only because the project used to need a web browser component it no
+longer does (`JUCE_WEB_BROWSER=0`), pulls in `libsoup3`, and that package had become
+unavailable on Ubuntu's mirrors, likely fallout from the `ubuntu-latest` runner moving to
+Ubuntu 26.04. Since the apt install step installs every package as one batch, that one
+missing package meant nothing got installed, including `libx11-dev`, which the build does
+need. Dropped `libwebkit2gtk-4.1-dev` (and, while there, the unneeded `libcurl4-openssl-dev`,
+since `JUCE_USE_CURL=0` too). `9d8d4e3`.
+
+The next build still failed, missing `X11/extensions/Xrandr.h`. Checked JUCE's own package
+list in `libs/JUCE/docs/Linux Dependencies.md`: `juce_gui_basics` needs
+`libxcomposite-dev`, `libxcursor-dev`, `libxrandr-dev`, and `libxrender-dev`, none of which
+had ever been in this project's CI list. They were likely satisfied as side effects of other
+packages on the old Ubuntu image, and stopped being satisfied on Ubuntu 26.04. Also added
+`libfontconfig1-dev` and `ladspa-sdk`, both required by default by other JUCE modules this
+project doesn't turn off, and `mesa-common-dev`, which JUCE's doc lists alongside
+`libglu1-mesa-dev` for `juce_opengl`. `7d92f85`. Confirmed Linux CI building clean afterward.
+
 ## 2026-11-14: switched issue #3's keyboard shortcuts to Command on Mac, found and fixed two real bugs
 Jim confirmed the five existing shortcuts from issue #3, Command+1-6, Command+Shift+1-6,
 Command+G, Command+K, Command+L, and Command+P, should use Command instead of Control on Mac,
@@ -2128,3 +2148,132 @@ box reads the real version instead of "DEVBUILD," and Tab now reaches the LCD re
 algorithm diagram, and both envelope displays, landing at the end of each panel's existing
 order as built. Windows/NVDA testing for the new Tab stops is still outstanding. Nothing
 committed yet.
+
+## 2026-11-28: a per-operator routing shortcut, Jim's own usability note
+
+Converted `jims-usability-notes.md.rtf` to Markdown earlier today; started talking through
+its first item: "know instantly if the operator we are working with is a modulator or
+carrier and hear what the diagram says about it without having to listen to the whole
+diagram explanation." Walked through the design in conversation rather than guessing at it:
+
+- A separate shortcut, not something folded into existing focus or Tab behavior.
+- Key: Command+/ on Mac, Control+/ on Windows, matching how every other shortcut here
+  already picks Command vs. Control.
+- Wording: Jim first said "Operator is a modulator and modulates operator 1," then shortened
+  it himself to "Operator 2 modulates operator 1," matching the same clause
+  `AlgoDisplay::describeAlgorithm()` already builds for that operator inside the full
+  six-operator description, not new wording.
+- Muted stays in, same as the full description, since Jim called it important; feedback
+  stays too, since it's the same clause.
+- With no operator focused: Jim wasn't sure of the exact words, so I proposed "Select an
+  operator first to hear its routing." and checked "routing" was the right word rather than
+  assuming. Confirmed: it's already the term this project uses for what the algorithm
+  diagram shows, boxes and arrows for which operator's output feeds which other operator and
+  which reach the output, and this shortcut just speaks the same thing instead of drawing it.
+
+Implementation: refactored `AlgoDisplay::describeAlgorithm()`'s per-operator table building
+and per-operator sentence building out into two shared, file-local helpers
+(`computeParentIndex`, `describeOperator`) in `Source/AlgoDisplay.cpp`, so both the existing
+full description and the new single-operator one are built from the same logic instead of
+two copies that could drift apart. Added `AlgoDisplay::describeOperatorRouting(algo,
+opStatus, uiOpIndex)`, taking `uiOpIndex` in `PluginEditor`'s own operator numbering (0 for
+Operator 1 through 5 for Operator 6, matching `operators[]`) and converting it internally to
+this class's reversed engine ordering. Added `GlobalEditor::getOperatorRoutingDescription()`,
+mirroring the existing `getAlgorithmDescription()` pattern. Added the Command+/ handler in
+`Source/PluginEditor.cpp`, right after the existing Command+Shift+A one: finds the focused
+operator via the same `findEnclosingNamedGroup()` the comma/period and Command-key shortcuts
+already use, and announces either that operator's routing or the "select an operator"
+message. Documented in `Documentation/Keybindings.md`.
+
+Built the standalone target locally to confirm it compiles: clean, only pre-existing
+warnings. Jim confirmed working with VoiceOver. Not yet committed.
+
+Talked through the remaining four items in `jims-usability-notes.md` one at a time, and
+dropped all of them for now:
+
+- Item 2, a shortcut for the button that compares the current sound to the original: traced
+  it and found Dexed never built a COMPARE feature at all, unlike the real DX7, which can
+  toggle between the voice as last loaded/saved and the edit in progress. No second buffer,
+  nothing to toggle. A shortcut here would mean building that whole feature first, not just
+  binding a key. Dropped.
+- Item 3, jumping straight to the preset selector: confirmed it's not currently a jump
+  target (Command+G lands on Global Parameters' first control, not specifically the
+  selector). Suggested Command+S/Control+S as a free, unused key. Jim dropped it anyway, not
+  over the key choice.
+- Item 4, F1 for help: explained the two separate problems. Catching the key at all is
+  uncertain once hosted in a DAW, since F1 is commonly claimed by a host's own help system
+  first; untested in any host here. What it would actually do also wasn't settled: speaking
+  a built-in block of help text is simple, but opening a separate document or webpage from
+  inside a plugin is unusual and some hosts sandbox that. Dropped before settling either
+  question.
+- Item 5, renaming the Oscillator Mode button's spoken wording to "follow"/"fixed": traced
+  the current behavior first. `CtrlDXOpMode::getValueDisplay()` in `Source/PluginParam.cpp`
+  returns "FIXED"/"RATIO," but that text only drives the on-screen LCD simulation
+  (`setParamMessage()`), not VoiceOver. Jim confirmed what VoiceOver actually says today:
+  "selected" when on, nothing at all when off, coming from the toggle's generic
+  checked/unchecked accessibility state (JUCE's default `ButtonAccessibilityHandler`), not
+  from any text this project controls. Jim confirmed he only wants the VoiceOver wording
+  changed, not the LCD text, matching the precedent already set for the keyboard scaling
+  curve buttons (LCD abbreviations kept, spoken text separate). The only design found that
+  reliably replaces "selected"/nothing, rather than risking a second announcement layered on
+  top of it (the same double-speak class of bug fixed earlier for sliders and the envelope
+  diagrams), means dropping the checked-state announcement entirely and instead speaking the
+  mode as part of the control's own title, e.g. "Oscillator Mode, Follow." That's a
+  reasonable design but untested in this codebase: every other live-update here
+  (`AlgoDisplay`, `EnvDisplay`, `LcdDisplay`) fires `AccessibilityEvent::valueChanged`, not
+  `titleChanged`, when announcing a change without a refocus, so whether a live toggle while
+  already focused would speak the new word immediately, rather than needing a refocus to
+  hear it, was a real open question, not something already proven. Jim dropped it before
+  building it.
+
+None of the four are closed off for good; just not being pursued right now.
+
+## 2026-11-28: trimmed CLAUDE.md further, moved one real history gap into this log
+
+Jim asked why CLAUDE.md keeps growing. Checked its line count over its git history: 58
+lines at the start (2026-10-02), up to about 195 by mid-November, back down to 169 after
+Jim's own cleanup earlier this session. The pattern: narrative about what happened and why,
+rather than durable instructions, kept landing directly in CLAUDE.md instead of here, and
+nothing was pruning it back out.
+
+Scanned the current file for more of the same, at Jim's request. Found one actively wrong
+spot, not just a long one: the Plan section still said `AlgoDisplay` was "Next," with only a
+static tooltip and no real accessibility handler, and `VuMeter`/`VuMeterOutput` was "Same
+gap, not yet scheduled." Both were already false. `AlgoDisplay` got a full handler plus the
+Command+Shift+A shortcut on 2026-11-15, and `VuMeterBase` was explicitly decided out of
+scope the same day. docs/Plan.md already tracks this correctly; replaced the whole Plan
+section with a one-paragraph pointer there instead of trying to keep two copies in sync.
+
+Found three more narrative passages and trimmed them:
+- The Linux CI package list's explanation of the `libwebkit2gtk-4.1-dev`/`libsoup3`/Ubuntu
+  26.04 incident. That story had never actually been logged anywhere, only living as prose
+  in CLAUDE.md, so wrote it up properly as its own entry above, dated 2026-11-10 to match
+  the commits, before cutting it down to a doc.md pointer.
+- The CI paragraph's note that a rolling Nightly release used to publish on every branch
+  push and was removed for failing. That one really was already in this log, around the
+  2026-11-01 entries about bootstrapping or retiring Nightly, so just cut it, no write-up
+  needed.
+- The Remotes section's sentence on why this fork broke away from upstream in the first
+  place. Could not pin down a real date for that decision; it predates this log (CLAUDE.md
+  itself goes back to 2026-10-02, and the fork already existed by then), so rather than
+  invent a date, just shortened the sentence to the standing rule it was really expressing:
+  this fork doesn't track upstream going forward.
+
+CLAUDE.md is 147 lines now, down from 169 at the start of this session.
+
+## 2026-11-28: released v0.6.0
+
+Jim asked to commit, push, and release everything from today's session: the About box
+version string fix and the stale bundle version fix (already committed as `4f68f6a`), the
+four new Tab stops (`1cc7f6e`), and the new Command+/ operator-routing shortcut plus the
+CLAUDE.md trim, both still uncommitted at that point.
+
+Bumped `CMakeLists.txt` to 0.6.0. Rebuilt all four targets (Standalone, VST3, AU, CLAP)
+locally: arm64 confirmed on each via `file`, and `CFBundleShortVersionString` confirmed
+0.6.0 via `PlistBuddy` on Standalone, VST3, and AU, directly verifying the bundle-version fix
+from earlier today actually works end to end. Built and ran `DexedTests`: passed.
+
+Rewrote `docs/release-notes.md` and the matching README.md paragraph with this release's
+real content: the About box and bundle-version fixes, the Tab stops, and the new Command+/
+shortcut, carrying forward the still-unconfirmed CLAP/Reaper disclosure from earlier
+releases.

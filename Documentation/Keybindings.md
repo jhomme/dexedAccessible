@@ -10,6 +10,8 @@
 - Open parameter dialog: Control+P
 - Announce the algorithm routing description from anywhere, without moving focus:
   Control+SHIFT+A
+- Announce just the focused operator's own routing (which operator it modulates, or that it's
+  a carrier, and whether it's muted), without moving focus: Control+/
 - Move keyboard focus to the next or previous control, announcing the panel's name when
   focus crosses into a different one: TAB or SHIFT+TAB
 - Jump to the previous panel (an Operator, Global Parameters, or the on-screen keyboard),
@@ -33,6 +35,8 @@
 - Open parameter dialog: Command+P
 - Announce the algorithm routing description from anywhere, without moving focus:
   Command+SHIFT+A
+- Announce just the focused operator's own routing (which operator it modulates, or that it's
+  a carrier, and whether it's muted), without moving focus: Command+/
 - Move keyboard focus to the next or previous control, announcing the panel's name when
   focus crosses into a different one: TAB or SHIFT+TAB
 - Jump to the previous panel (an Operator, Global Parameters, or the on-screen keyboard),

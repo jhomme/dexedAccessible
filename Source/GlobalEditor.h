@@ -67,6 +67,14 @@ public:
         return AlgoDisplay::describeAlgorithm(*algoDisplay->algo, algoDisplay->opStatus);
     }
 
+    // One operator's routing, in the same words, for the Command+/ (Control+/ on Windows)
+    // shortcut that announces just the focused operator rather than the whole diagram.
+    // uiOpIndex is 0 for Operator 1 through 5 for Operator 6, matching operators[] in
+    // PluginEditor.
+    String getOperatorRoutingDescription (int uiOpIndex) const {
+        return AlgoDisplay::describeOperatorRouting(*algoDisplay->algo, algoDisplay->opStatus, uiOpIndex);
+    }
+
     void setMonoState(bool state);
     ProgramSelector *programs;
 

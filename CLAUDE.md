@@ -14,7 +14,7 @@ relicense or restructure `Source/msfa`.
 - `origin` is `https://github.com/jhomme/dexedAccessible.git`, this fork.
 - `upstream` is `https://github.com/asb2m10/dexed.git`, the original project.
 
-This fork broke away from the original because the original was refactored the night of this fork's initial release. We are not going back.
+This fork does not track upstream going forward.
 
 ## Branches
 
@@ -56,12 +56,8 @@ installs `libasound2-dev`, `libx11-dev`, `libxcomposite-dev`, `libxcursor-dev`,
 `libfontconfig1-dev`, `ladspa-sdk`, `libglu1-mesa-dev`, `mesa-common-dev`, `xvfb`,
 `libjack-dev`, and `libsndfile-dev`. It does not install `libwebkit2gtk-4.1-dev` or
 `libcurl4-openssl-dev`: this project builds with `JUCE_WEB_BROWSER=0` and
-`JUCE_USE_CURL=0`, so neither is needed. `libwebkit2gtk-4.1-dev` used to be installed anyway
-until its own dependency, `libsoup3`, became unavailable on Ubuntu's mirrors right after the
-`ubuntu-latest` runner moved to Ubuntu 26.04, which failed the whole Linux build; dropping the
-unused package fixed it. That same runner move also turned up several other packages this
-project's Linux build actually does need that had never been listed, because Ubuntu used to
-install them as side effects of something else.
+`JUCE_USE_CURL=0`, so neither is needed. See docs/log.md, 2026-11-10 entry, for why this list
+looks the way it does.
 
 There is a small headless regression test suite in `Source/Tests`, built as the `DexedTests`
 CMake target. Run it with:
@@ -78,8 +74,7 @@ plugin or standalone in a DAW or host, using VoiceOver to check the actual behav
 
 CI, in `.github/workflows/project-pipeline.yml`, builds Linux, Windows, and macOS in parallel
 on every branch push, as a build check only. It only publishes a GitHub release when a
-version tag is pushed. A rolling Nightly release used to also publish on every branch push;
-that job was removed because it kept failing.
+version tag is pushed.
 
 ## Architecture
 
@@ -144,26 +139,9 @@ and `DexedResources`.
 
 ## Plan
 
-- Accessibility work proceeds on `accessibility`. Upstream asb2m10 closed PR 534 unmerged on
-  2026-10-31, after their own 1.1.0 refactor made it inapplicable; see docs/log.md for that
-  entry. Upstream review was never a dependency for anything here, and isn't now either.
-- Done: `EnvDisplay`, `PitchEnvDisplay`, and `LcdDisplay`, in `Source/DXComponents.h`, all
-  have real `createAccessibilityHandler()` overrides with a live `getTitle()`, following the
-  `ProgramLabelAH` pattern in `Source/ProgramListBox.h`. VoiceOver announces the envelope
-  rate/level values or the LCD message, and announces again as they change, not just on
-  first focus.
-- Next: `AlgoDisplay`, in `Source/AlgoDisplay.h` and `.cpp`, the algorithm routing diagram.
-  It's a plain `Component` with `juce::SettableTooltipClient` added just so `setTooltip()`
-  would compile, and only a static title/tooltip right now; no real accessibility handler.
-  `AlgoDisplay::describeAlgorithm()` already exists and already builds the right words for a
-  given algorithm and operator on/off state, reused today for the ALGO dial's live tooltip in
-  `Source/GlobalEditor.cpp`; the remaining work is wiring a real `createAccessibilityHandler()`
-  onto `AlgoDisplay` itself that calls the same function, plus firing a live update when the
-  algorithm or operator switches change. This is still harder than the envelope displays were,
-  since describing 6 operators, feedback loops, and carrier or modulator routing in words is
-  its own small design problem, even with `describeAlgorithm()` already doing that work.
-- Same gap, not yet scheduled: `VuMeter`/`VuMeterOutput`, in `Source/VUMeter.h`, also only
-  have a static title/tooltip via `SettableTooltipClient`, no real accessibility handler.
-- Future fixes and features belong on branches off `accessibility`. Upstream-bound bug fixes
-  unrelated to accessibility can still go out as their own PRs off `master`, the way 534 did,
-  but they are never a gate for anything on `accessibility`.
+Current task status lives in docs/Plan.md, not here; don't duplicate it in this file.
+Accessibility work proceeds on `accessibility`, the only actively developed branch. Future
+fixes and features belong on branches off it. Upstream-bound bug fixes unrelated to
+accessibility can still go out as their own PRs off `master`; see docs/log.md, 2026-10-02
+through 2026-10-10 and 2026-10-31 entries, for how that went the one time it happened.
+Neither kind of upstream PR is ever a gate for anything on `accessibility`.

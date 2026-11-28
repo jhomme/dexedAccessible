@@ -38,6 +38,13 @@ public:
     // actual sound.
     static String describeAlgorithm (int algo, const char *opStatus);
 
+    // Describes just one operator's place in that same routing, in the same words, but without
+    // the "Algorithm X of 32" lead-in, for the Command+/ (Control+/ on Windows) shortcut that
+    // announces only the focused operator's routing. uiOpIndex is the editor's own operator
+    // numbering, 0 for Operator 1 through 5 for Operator 6, matching PluginEditor's operators[]
+    // array; opStatus keeps its reversed ordering either way.
+    static String describeOperatorRouting (int algo, const char *opStatus, int uiOpIndex);
+
     void notifyAccessibleValueChanged() {
         if (auto *handler = getAccessibilityHandler())
             handler->notifyAccessibilityEvent(AccessibilityEvent::valueChanged);

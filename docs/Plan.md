@@ -326,4 +326,51 @@ numbers in `GlobalEditor.cpp` and `OperatorEditor.cpp` that were already tested.
   (after Pitch Rate 4, order 28); `envDisplay` 22 in `Source/OperatorEditor.cpp` (after
   Keyboard Right Curve, order 21). Build clean, arm64 confirmed on all four targets,
   `DexedTests` passed, 2026-11-28. Jim confirmed with VoiceOver, 2026-11-28. Windows/NVDA
-  not yet tested. Not yet committed.
+  not yet tested. Committed `1cc7f6e`. Not yet pushed.
+
+## Jim's usability notes: first item, a per-operator routing shortcut
+
+Jim's own idea, 2026-11-28, from `jims-usability-notes.md`: hearing one operator's place in
+the algorithm diagram one at a time, instead of the full six-operator description
+Command+Shift+A already gives. See docs/log.md for the design discussion (word choice,
+wording, what to say with no operator focused).
+
+- [x] Add `AlgoDisplay::describeOperatorRouting()`, reusing `describeAlgorithm()`'s routing
+  table but returning just one operator's sentence, and a new Command+/ (Control+/ on
+  Windows) shortcut in `Source/PluginEditor.cpp` that announces the focused operator's
+  routing, or "Select an operator first to hear its routing." if focus isn't inside any
+  operator panel. `Source/AlgoDisplay.h`, `Source/AlgoDisplay.cpp`, `Source/GlobalEditor.h`,
+  `Source/PluginEditor.cpp`. Added to `Documentation/Keybindings.md`. Build clean, arm64
+  confirmed on `DexedAccessible_Standalone`, 2026-11-28. Jim confirmed with VoiceOver,
+  2026-11-28. Not yet committed.
+- [x] Items 2 through 5 from `jims-usability-notes.md`: dropped for now, after talking each
+  through. See "Not pursuing the rest of Jim's usability notes for now" below.
+
+## Not pursuing the rest of Jim's usability notes for now
+Jim's call, 2026-11-28, after talking through each one:
+- A COMPARE shortcut (item 2): Dexed never built the underlying feature at all, no second
+  buffer holding the voice as loaded to toggle against. Would mean designing and building
+  that first, not just a shortcut. Dropped for now.
+- Jumping straight to the preset selector (item 3): would need a new shortcut key; suggested
+  Command+S (Control+S on Windows), free and unused. Dropped for now, not because of the key
+  choice.
+- F1 for help (item 4): uncertain whether a plugin even sees F1 before the host claims it for
+  its own help, and unclear what it should actually say or open. Dropped for now.
+- Renaming the Oscillator Mode button's VoiceOver wording to "follow"/"fixed" (item 5): the
+  only viable design found replaces its whole checked-state announcement with a title that
+  always speaks the current mode, with a real open question about whether a live toggle
+  while already focused would speak the new word right away or need a refocus to hear it.
+  Dropped for now.
+
+None of these are closed off for good; revisit any of them if Jim wants to pick one back up.
+
+- [x] Trimmed CLAUDE.md further: fixed a stale Plan section that still claimed `AlgoDisplay`
+  and `VuMeter` had no real accessibility handler, weeks after both were settled, and moved
+  three history-narrative passages (the Linux CI package list's Ubuntu 26.04 incident, a
+  removed Nightly-release note, and the fork's own origin sentence) out into docs/log.md or
+  cut them where already logged. 147 lines, down from 169. See docs/log.md, 2026-11-28 entry.
+- [x] Release v0.6.0: the About box version string fix, the stale bundle version fix, the
+  four new Tab stops, and the new Command+/ operator-routing shortcut, all from earlier
+  today. Bumped `CMakeLists.txt` to 0.6.0, rewrote `docs/release-notes.md` and the matching
+  README.md paragraph. Local build clean, arm64 confirmed on all four targets, bundle
+  version confirmed 0.6.0 on Standalone/VST3/AU, `DexedTests` passed.

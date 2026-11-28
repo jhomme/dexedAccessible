@@ -235,6 +235,19 @@ are intentionally hidden from accessibility while that dialog is up.
   "press Escape" message instead of a silent failure. Confirmed working in both standalone
   and Logic, 2026-11-14. Windows/NVDA not yet tested; see deviations.md.
 
+## Command+/ announces just the focused operator's routing
+Done when pressing Command+/ (Control+/ on Windows) while focus is inside an operator panel
+speaks only that operator's own routing sentence, in the same words as the full algorithm
+description, including "muted" and "has feedback" when they apply, but not the other five
+operators. Done when pressing it anywhere else instead announces "Select an operator first to
+hear its routing."
+- Jim tests: with VoiceOver on, focus an operator and press Command+/, and confirm it speaks
+  only that operator's sentence, matching what Command+Shift+A says about it as part of the
+  full description. Try it on a muted operator and one with feedback, and confirm those words
+  are included. Press it while focus is elsewhere, such as Global Parameters, and confirm the
+  "select an operator" message instead. Confirmed working with VoiceOver, 2026-11-28.
+  Windows/NVDA not yet tested.
+
 ## v0.3.0 release published with the Keybindings doc and an honest Reaper disclosure
 Done when the GitHub release page for v0.3.0 shows installers for Mac, Windows, and Linux, a
 separate Documentation/Keybindings.md download, and release notes that plainly say the

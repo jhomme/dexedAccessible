@@ -396,34 +396,32 @@ void AlgoDisplay::paint(Graphics &g) {
     }
 }
 
-String AlgoDisplay::describeAlgorithm (int algo, const char *opStatus) {
-    const FmAlgorithm &alg = FmCoreAccess::algorithmFor (algo);
-
+namespace {
     // Index i here is operator (6 - i), matching this engine's own convention: array index 0
     // is operator 6, index 5 is operator 1. Confirmed against algorithm 1's known routing,
     // operator 6 with feedback down to operator 3, operator 2 down to operator 1, and against
     // how opStatus is already indexed elsewhere in this class.
-    int lastWriter[3] = { -1, -1, -1 };
-    int parentIndex[6];
+    void computeParentIndex (const FmAlgorithm &alg, int parentIndex[6]) {
+        int lastWriter[3] = { -1, -1, -1 };
 
-    for (int i = 0; i < 6; ++i) {
-        parentIndex[i] = -1;
-        int flags = alg.ops[i];
-        int inBus = (flags >> 4) & 3;
-        int outBus = flags & 3;
+        for (int i = 0; i < 6; ++i) {
+            parentIndex[i] = -1;
+            int flags = alg.ops[i];
+            int inBus = (flags >> 4) & 3;
+            int outBus = flags & 3;
 
-        if (inBus != 0 && lastWriter[inBus] != -1)
-            parentIndex[i] = lastWriter[inBus];
+            if (inBus != 0 && lastWriter[inBus] != -1)
+                parentIndex[i] = lastWriter[inBus];
 
-        if (outBus != 0)
-            lastWriter[outBus] = i;
+            if (outBus != 0)
+                lastWriter[outBus] = i;
+        }
     }
 
-    String text;
-    text << "Algorithm " << (algo + 1) << " of 32. ";
-
-    for (int i = 0; i < 6; ++i) {
+    String describeOperator (int algo, const FmAlgorithm &alg, const int parentIndex[6],
+                              const char *opStatus, int i) {
         int opNumber = 6 - i;
+        String text;
         text << "Operator " << opNumber;
 
         if (opStatus[i] == '0')
@@ -449,9 +447,33 @@ String AlgoDisplay::describeAlgorithm (int algo, const char *opStatus) {
         else
             text << " produces no direct output.";
 
-        text << " ";
+        return text;
     }
+}
+
+String AlgoDisplay::describeAlgorithm (int algo, const char *opStatus) {
+    const FmAlgorithm &alg = FmCoreAccess::algorithmFor (algo);
+
+    int parentIndex[6];
+    computeParentIndex (alg, parentIndex);
+
+    String text;
+    text << "Algorithm " << (algo + 1) << " of 32. ";
+
+    for (int i = 0; i < 6; ++i)
+        text << describeOperator (algo, alg, parentIndex, opStatus, i) << " ";
 
     return text.trimEnd();
+}
+
+String AlgoDisplay::describeOperatorRouting (int algo, const char *opStatus, int uiOpIndex) {
+    const FmAlgorithm &alg = FmCoreAccess::algorithmFor (algo);
+
+    int parentIndex[6];
+    computeParentIndex (alg, parentIndex);
+
+    // PluginEditor's operators[] runs Operator 1 through 6 in order (uiOpIndex 0-5); this
+    // class's own index runs the engine's reversed way (see computeParentIndex above).
+    return describeOperator (algo, alg, parentIndex, opStatus, 5 - uiOpIndex);
 }
 

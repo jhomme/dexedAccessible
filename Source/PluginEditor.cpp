@@ -887,6 +887,27 @@ bool DexedAudioProcessorEditor::keyPressed(const KeyPress& key, Component* origi
         return true;
     }
 
+    // Announces just the focused operator's own routing, the one piece of the full algorithm
+    // description (Command+Shift+A above) that's about it, instead of reading all six.
+    if ( keycode == '/' && mods.isCommandDown() ) {
+        Component *currentGroup = findEnclosingNamedGroup(Component::getCurrentlyFocusedComponent(),
+                                                             operators, global, midiKeyboard);
+        int opIndex = -1;
+        for ( int i = 0; i < 6; i++ )
+            if ( &operators[i] == currentGroup ) {
+                opIndex = i;
+                break;
+            }
+
+        if ( opIndex >= 0 )
+            AccessibilityHandler::postAnnouncement(global.getOperatorRoutingDescription(opIndex),
+                                                    AccessibilityHandler::AnnouncementPriority::medium);
+        else
+            AccessibilityHandler::postAnnouncement("Select an operator first to hear its routing.",
+                                                    AccessibilityHandler::AnnouncementPriority::medium);
+        return true;
+    }
+
     if ( keycode == 'L' && mods.isCommandDown() ) {
         announceGroupThenFocus(cartManager, lastAnnouncedGroup, [this] { cartShow(); });
         return true;

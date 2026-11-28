@@ -19,11 +19,21 @@ Note that because I do not yet have an Apple Developer Certificate, you will hav
 
 As of this release, Windows and Linux versions have not been tested.
 
-This release adds Comma and Period as quick ways to jump between the main sections of the
-plugin (an Operator, Global Parameters, or the on-screen keyboard), landing on that
-section's first control, the same as the existing Command+1-6/G/K shortcuts, from issue #3.
-Testing that feature also found and fixed a real bug those existing shortcuts shared, in
-the code that remembers which section to return focus to.
+This release fixes the About box showing the literal word "DEVBUILD" instead of a real
+version number in locally-built copies, and a related bug: the plugin's own embedded bundle
+version had been stuck at 0.2.0 since the November 1 identity rename, so every release from
+v0.3.0 through v0.5.0 shipped with the wrong version number baked into the plugin files
+themselves, even though the About box text and the release tag were both correct. Both are
+now fixed.
+
+The LCD readout, algorithm diagram, and both envelope displays already spoke a real
+description to VoiceOver, but none were reachable by Tab, only by VoiceOver's own free
+navigation or a shortcut. All four are now in each panel's Tab order, since NVDA on Windows
+leans on Tab order more than VoiceOver's rotor does.
+
+New shortcut: Command+/ (Control+/ on Windows) announces just the focused operator's own
+place in the algorithm, such as "Operator 2 modulates operator 1," instead of the whole
+six-operator description Command+Shift+A already gives.
 
 This release still includes a fix for CLAP hosts, such as Reaper, not applying a value typed
 directly into a parameter's field, carried over from earlier releases. That fix has not yet
