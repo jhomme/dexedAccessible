@@ -2277,3 +2277,10 @@ Rewrote `docs/release-notes.md` and the matching README.md paragraph with this r
 real content: the About box and bundle-version fixes, the Tab stops, and the new Command+/
 shortcut, carrying forward the still-unconfirmed CLAP/Reaper disclosure from earlier
 releases.
+
+Committed `5a31130`, staging only the files relevant to this session's work and leaving
+`.gitignore`, `jims-usability-notes.md`, and the dirty `libs/vst3sdk` submodule state
+untouched, same as every commit this session. Tagged `v0.6.0` with an annotated tag
+summarizing the release, pushed both the branch and the tag. No `gh` CLI available in this
+environment to confirm the GitHub Actions run or the published release directly; left that
+for Jim to check.

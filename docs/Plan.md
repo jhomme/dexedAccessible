@@ -373,4 +373,6 @@ None of these are closed off for good; revisit any of them if Jim wants to pick 
   four new Tab stops, and the new Command+/ operator-routing shortcut, all from earlier
   today. Bumped `CMakeLists.txt` to 0.6.0, rewrote `docs/release-notes.md` and the matching
   README.md paragraph. Local build clean, arm64 confirmed on all four targets, bundle
-  version confirmed 0.6.0 on Standalone/VST3/AU, `DexedTests` passed.
+  version confirmed 0.6.0 on Standalone/VST3/AU, `DexedTests` passed. Committed `5a31130`,
+  tagged and pushed `v0.6.0`. Not yet confirmed published on GitHub; no `gh` CLI available
+  to check from here.

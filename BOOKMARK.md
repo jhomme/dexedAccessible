@@ -1,13 +1,15 @@
 # Bookmark
 
 ## Where we are
-On `accessibility`, 2026-11-28. Releasing v0.6.0: the About box version string fix, the
+On `accessibility`, 2026-11-28. Released v0.6.0: the About box version string fix, the
 stale bundle version fix, four new Tab stops (LCD readout, algorithm diagram, both envelope
 displays), and a new Command+/ (Control+/ on Windows) shortcut that announces just the
 focused operator's own routing instead of the full six-operator description. Bumped
 `CMakeLists.txt` to 0.6.0, rewrote `docs/release-notes.md` and the matching README.md
 paragraph. Local build clean, arm64 confirmed on all four targets, bundle version confirmed
-0.6.0 on Standalone/VST3/AU, `DexedTests` passed.
+0.6.0 on Standalone/VST3/AU, `DexedTests` passed. Committed `5a31130`, tagged and pushed
+`v0.6.0`. No `gh` CLI available here to confirm the GitHub Actions run or the published
+release directly; Jim should check the Actions and Releases pages himself.
 
 Also trimmed CLAUDE.md further today, at Jim's request after he asked why it keeps growing:
 fixed a stale Plan section that still claimed `AlgoDisplay` and `VuMeter` needed
