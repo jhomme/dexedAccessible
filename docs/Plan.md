@@ -202,7 +202,7 @@ acceptance.md instead, and link back here.
   project version automatically. Confirmed in a local build, 2026-11-28: the Standalone,
   VST3, AU, and CLAP bundles all report version 0.5.0, the About box reads "Version 0.5.0
   (dev build) build date: Nov 28 2026," build clean, arm64 confirmed on all four targets,
-  `DexedTests` passed. Not yet tested by Jim with VoiceOver, and not yet committed.
+  `DexedTests` passed. Jim confirmed with VoiceOver, 2026-11-28. Not yet committed.
 - [x] Block Comma and Period the same way the Command-key jump shortcuts already are while
   the cartridge library is open. Not a real bug: the block was already in place, added and
   confirmed with VoiceOver in `e063816`, 2026-11-16. The unchecked line in
@@ -307,3 +307,23 @@ decided to find it again naturally while running `docs/test-plan.md`, rather tha
 
 - [ ] Find and describe the specific case where VoiceOver doesn't follow a real focus
   move, once Jim reproduces it during testing. Not started.
+
+## Added Tab stops for four read-only displays, from Jim's NVDA concern
+
+Jim's call, 2026-11-28: `LcdDisplay`, `AlgoDisplay`, `PitchEnvDisplay`, and `EnvDisplay`
+already had real accessibility handlers (role "label"), but none of them were ever
+reachable by Tab, since none called `setWantsKeyboardFocus()`. VoiceOver's own navigation
+could still reach them, but NVDA on Windows leans more on Tab order than VoiceOver's rotor
+does, so something reachable only by free navigation is genuinely harder to find with NVDA.
+Jim chose appending them at the end of each panel's existing Tab order over inserting them
+near their related controls, to avoid renumbering the dozen-plus existing focus-order
+numbers in `GlobalEditor.cpp` and `OperatorEditor.cpp` that were already tested.
+
+- [x] Add `setWantsKeyboardFocus(true)` to `LcdDisplay`, `AlgoDisplay`, `PitchEnvDisplay`,
+  and `EnvDisplay`'s constructors in `Source/DXComponents.cpp` and `Source/AlgoDisplay.cpp`.
+  Give each an explicit focus order placing it after the last existing stop in its panel:
+  `lcdDisplay` 29, `algoDisplay` 30, and `pitchEnvDisplay` 31 in `Source/GlobalEditor.cpp`
+  (after Pitch Rate 4, order 28); `envDisplay` 22 in `Source/OperatorEditor.cpp` (after
+  Keyboard Right Curve, order 21). Build clean, arm64 confirmed on all four targets,
+  `DexedTests` passed, 2026-11-28. Jim confirmed with VoiceOver, 2026-11-28. Windows/NVDA
+  not yet tested. Not yet committed.

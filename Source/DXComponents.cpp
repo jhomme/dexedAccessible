@@ -158,6 +158,7 @@ static double getDuration(int p_rate, int p_level_l, int p_level_r) {
 
 EnvDisplay::EnvDisplay() {
     pvalues = (uint8_t *) &TMP_LEVEL_PTR;
+    setWantsKeyboardFocus(true);
 }
 
 void EnvDisplay::paint(Graphics &g) {
@@ -252,6 +253,7 @@ void EnvDisplay::paint(Graphics &g) {
 PitchEnvDisplay::PitchEnvDisplay() {
     pvalues = (uint8_t *) &TMP_LEVEL_PTR;
     vPos = 0;
+    setWantsKeyboardFocus(true);
 }
 
 void PitchEnvDisplay::paint(Graphics &g) {
@@ -336,6 +338,7 @@ void VuMeter::paint(Graphics &g) {
 */
 LcdDisplay::LcdDisplay() {
     paramMsg = "DEXED " DEXED_VERSION;
+    setWantsKeyboardFocus(true);
 }
 
 void LcdDisplay::setSystemMsg(String msg, bool notify) {

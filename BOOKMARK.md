@@ -1,7 +1,20 @@
 # Bookmark
 
 ## Where we are
-On `accessibility`, 2026-11-17. Jim ran the full `docs/test-plan.md` walkthrough himself, in
+On `accessibility`, 2026-11-28. Jim asked why Tab skips the LCD readout and the algorithm
+diagram; turned out both already have real accessibility handlers, just never asked for
+keyboard focus. Found the same gap in `EnvDisplay` and `PitchEnvDisplay`, both included at
+Jim's request. Added `setWantsKeyboardFocus(true)` to all four, with explicit focus order
+appending them at the end of each panel's existing Tab order (Jim's choice over inserting
+them near related controls, to avoid renumbering the already-tested order in
+`GlobalEditor.cpp`/`OperatorEditor.cpp`). Build clean, arm64 confirmed on all four targets,
+`DexedTests` passed. Jim confirmed with VoiceOver, 2026-11-28. Windows/NVDA not yet tested,
+not yet committed. See docs/log.md and docs/Plan.md.
+
+Also confirmed with VoiceOver, same session: the About box fix from earlier today, reading
+"Version 0.5.0 (dev build)" instead of "DEVBUILD."
+
+Before that: on 2026-11-17, Jim ran the full `docs/test-plan.md` walkthrough himself, in
 both the standalone app and Logic (VST3 and AU), and filled in a result and note for almost
 every check. Most of it passed clean, including every Command-key jump shortcut, the whole
 cartridge library flow, and Function Settings.

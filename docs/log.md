@@ -2083,3 +2083,48 @@ CLAP, are arm64. `DexedTests` passed. The local build's own `COPY_PLUGIN_AFTER_B
 copied the new binaries over Jim's existing dev copies in `~/Library/Audio/Plug-Ins`
 automatically, the same as every other local build in this project; not a separate install
 decision. Not yet tested by Jim with VoiceOver, not yet committed.
+
+## 2026-11-28: added Tab stops for the LCD readout, algorithm diagram, and both envelope displays
+
+Jim noticed Tab skips the LCD readout and the algorithm routing diagram, and asked whether
+those were text controls. They're not: both already have a real accessibility handler with
+role "label," the same role a plain caption gets, from earlier work. Explained why Tab skips
+them anyway: neither one ever called `setWantsKeyboardFocus()`, so JUCE's keyboard-focus
+traversal passes over them, the same as it would any non-interactive caption. VoiceOver's own
+navigation still reaches them, since that walks the full accessibility tree, not the Tab
+order.
+
+Jim decided this is worth fixing, since NVDA on Windows leans more on Tab order than
+VoiceOver's rotor does, so a control reachable only by free navigation is harder for NVDA
+users to find. Found the same gap in two more displays while looking: `EnvDisplay`, the
+per-operator envelope display, and `PitchEnvDisplay`, Global Parameters' pitch envelope.
+Jim asked to include both.
+
+Asked where the four should land in Tab order: appended at the end of each panel (no
+renumbering of the already-tested explicit focus-order numbers already in
+`GlobalEditor.cpp` and `OperatorEditor.cpp`), or inserted near their related controls
+(matches visual layout, but means shifting roughly a dozen existing numbers in each file).
+Jim chose appending at the end.
+
+Added `setWantsKeyboardFocus(true)` to all four constructors: `LcdDisplay`, `AlgoDisplay`,
+and `PitchEnvDisplay` in `Source/DXComponents.cpp`/`Source/AlgoDisplay.cpp`, `EnvDisplay` in
+the same file. Confirmed via JUCE's own `juce_FocusHelpers.h` that any explicit focus order
+greater than 0 sorts strictly before any component left unordered (`getOrder()` returns
+`INT_MAX` for unordered components), so a new order number placed right after the last
+existing one in a panel lands exactly where intended, before the handful of already-unordered
+controls in each panel (`programSelector`, `aboutButton`, `vuOutput` in Global Parameters;
+`khzDisplay`, `vu`, `opSwitch` in each operator panel), without needing to touch any of those.
+
+Set `lcdDisplay` to 29, `algoDisplay` to 30, and `pitchEnvDisplay` to 31 in
+`Source/GlobalEditor.cpp`, after Pitch Rate 4 at 28. Set `envDisplay` to 22 in
+`Source/OperatorEditor.cpp`, after Keyboard Right Curve at 21. Built locally: clean, arm64
+confirmed on all four targets (Standalone, VST3, AU, CLAP), `DexedTests` passed. Not yet
+tested by Jim with VoiceOver or NVDA, not yet committed.
+
+## 2026-11-28: Jim confirmed the Tab-stop and About box fixes with VoiceOver
+
+Jim tested both pending fixes from today with VoiceOver and confirmed both pass: the About
+box reads the real version instead of "DEVBUILD," and Tab now reaches the LCD readout,
+algorithm diagram, and both envelope displays, landing at the end of each panel's existing
+order as built. Windows/NVDA testing for the new Tab stops is still outstanding. Nothing
+committed yet.

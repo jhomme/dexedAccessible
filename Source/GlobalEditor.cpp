@@ -331,12 +331,14 @@ GlobalEditor::GlobalEditor ()
     pitchEnvDisplay.reset (new PitchEnvDisplay());
     addAndMakeVisible (pitchEnvDisplay.get());
     pitchEnvDisplay->setName ("pitchEnvDisplay");
+    pitchEnvDisplay->setExplicitFocusOrder (31);
 
     pitchEnvDisplay->setBounds (751, 10, 93, 30);
 
     algoDisplay.reset (new AlgoDisplay());
     addAndMakeVisible (algoDisplay.get());
     algoDisplay->setName ("algoDisplay");
+    algoDisplay->setExplicitFocusOrder (30);
 
     algoDisplay->setBounds (335, 30, 152, 91);
 
@@ -363,6 +365,7 @@ GlobalEditor::GlobalEditor ()
     lcdDisplay.reset (new LcdDisplay());
     addAndMakeVisible (lcdDisplay.get());
     lcdDisplay->setName ("lcdDisplay");
+    lcdDisplay->setExplicitFocusOrder (29);
 
     lcdDisplay->setBounds (6, 87, 140, 13);
 

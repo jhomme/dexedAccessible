@@ -35,6 +35,7 @@ namespace {
 AlgoDisplay::AlgoDisplay() {
     static char tmpAlgo = 0;
     algo = &tmpAlgo;
+    setWantsKeyboardFocus(true);
 }
 
 void AlgoDisplay::displayOp(Graphics &g, char id, int x, int y, char link, char fb) {

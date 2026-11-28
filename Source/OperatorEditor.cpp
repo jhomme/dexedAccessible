@@ -189,6 +189,7 @@ OperatorEditor::OperatorEditor ()
     envDisplay.reset (new EnvDisplay());
     addAndMakeVisible (envDisplay.get());
     envDisplay->setName ("envDisplay");
+    envDisplay->setExplicitFocusOrder (22);
 
     envDisplay->setBounds (16, 83, 94, 30);
 
