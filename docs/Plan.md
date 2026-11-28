@@ -378,10 +378,15 @@ None of these are closed off for good; revisit any of them if Jim wants to pick 
   and macOS both succeeded, but the release publish step was skipped as a result, so no
   GitHub release went out. Left unchecked until a tag push actually publishes. See
   docs/log.md, 2026-11-28 entry.
-- [ ] Pin `build-linux` in `.github/workflows/project-pipeline.yml` to `ubuntu-22.04` instead
-  of `ubuntu-latest`, to fix the v0.6.0 Linux CI failure above. The failure was at the
-  `cmake` configure line itself, not a compile error from this release's own code changes
-  (Windows and macOS built the same code fine), which points at the runner image rather
-  than our C++. `ubuntu-22.04` is the version already used successfully elsewhere in this
-  same workflow. Not yet confirmed; needs a tag push to prove it fixes CI and lets the
-  release publish. See docs/log.md, 2026-11-28 entry.
+- [x] Pinned `build-linux` to `ubuntu-22.04`: didn't fix it. Confirmed wrong guess; real
+  cause found by reading the actual job log (Jim read it to me from github.com, since the
+  raw log needs admin API access I don't have): JUCE's own `juceaide` helper tool, which
+  CMake builds during configure, failed on a missing `X11/extensions/Xrandr.h` header.
+  `libxrandr-dev` was already in the Linux package list but wasn't actually landing on the
+  runner; the install action was reporting success anyway. See docs/log.md, 2026-11-28
+  entry.
+- [ ] Replaced the Linux dependency install step's `awalsh128/cache-apt-pkgs-action@latest`
+  with a plain `sudo apt-get update && sudo apt-get install -y <packages>` step, to fix the
+  v0.6.0 Linux CI failure above with a mechanism that can't silently skip a package. Not yet
+  confirmed; needs a push to prove it, then a tag push to get v0.6.0 actually published. See
+  docs/log.md, 2026-11-28 entry.

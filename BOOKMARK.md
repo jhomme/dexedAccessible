@@ -1,19 +1,19 @@
 # Bookmark
 
 ## Where we are
-On `accessibility`, 2026-11-28. v0.6.0 did not actually release: CI's Linux Build job failed
-on the `v0.6.0` tag push, right at the `cmake` configure line, before any compiling started.
-Windows and macOS both built the same code fine, so this isn't a bug in this release's new
-C++. Confirmed this using GitHub's public REST API directly with `curl`, since no `gh` CLI
-is available here and the raw log itself needs admin credentials I don't have, but the run,
-job, and check-run annotation data don't.
+On `accessibility`, 2026-11-28. v0.6.0 still hasn't released: CI's Linux Build job failed on
+the `v0.6.0` tag push. First guess (pin the runner to `ubuntu-22.04`, since `ubuntu-latest`
+had drifted before and broken Linux CI once already on 2026-11-10) was wrong — pushed as
+`0688358`, failed the same way.
 
-Most likely cause: `build-linux` runs on `ubuntu-latest`, which has been drifting to newer
-Ubuntu releases (same root cause as the 2026-11-10 package-list break). Pinned it to
-`ubuntu-22.04`, matching this same workflow's `component_version` job, which already uses
-that version successfully. This is a reasonable fix, not a confirmed diagnosis; it needs a
-tag push to prove CI goes green and the release actually publishes. Jim approved the change;
-not yet committed.
+Jim read me the real error from github.com himself rather than hand over a token (the raw
+log needs admin API access I don't have, and there's no `gh` CLI here). Real cause: JUCE's
+own `juceaide` helper tool, built automatically during `cmake` configure, failed on a
+missing `X11/extensions/Xrandr.h` header. `libxrandr-dev` was already in the Linux package
+list but wasn't actually landing on the runner, and the install action
+(`awalsh128/cache-apt-pkgs-action@latest`) reported success regardless. Replaced it with a
+plain `sudo apt-get update && sudo apt-get install -y <packages>` step. Jim approved; not
+yet committed.
 
 See docs/Plan.md and docs/log.md, 2026-11-28 entries, for full detail, including the earlier
 v0.6.0 feature work (About box fix, stale bundle version fix, four new Tab stops, the new

@@ -2305,5 +2305,21 @@ Linux package-list break caused by `ubuntu-latest` moving to a newer Ubuntu rele
 looks like the same kind of break recurring, not a code regression. Couldn't confirm the
 exact configure-time error without the raw log, which needs admin rights on the repo to
 download. Pinned `build-linux` to `ubuntu-22.04`, matching the known-working job in the same
-file, as a low-risk, reversible fix rather than a confirmed diagnosis. Not yet proven; needs
-a tag push to see whether CI goes green and the release actually publishes.
+file, as a low-risk, reversible fix rather than a confirmed diagnosis. Pushed as `0688358`
+to test it.
+
+That guess was wrong. The pinned-version push (`0688358`) failed the same way. Jim offered
+to read the actual job log himself rather than hand over a GitHub token, so I gave him the
+job's direct URL and told him to search the expanded "Build" step's text for "error". He
+found it: `CMake Error ... Failed to build juceaide`, then, further down, the real cause,
+`fatal error: X11/extensions/Xrandr.h: No such file or directory` while compiling
+`juce_gui_basics.cpp` as part of JUCE's own `juceaide` helper tool, which CMake builds as a
+side effect of configuring, explaining why the failure looked like a configure-time error
+with no compile output visible in the annotation.
+
+That header belongs to `libxrandr-dev`, which was already in the Linux package list, so it
+was listed but not actually landing on the runner. The install step itself
+(`awalsh128/cache-apt-pkgs-action@latest`) reported success regardless, meaning it can mask
+a package that didn't actually get placed. Replaced that action with a plain
+`sudo apt-get update && sudo apt-get install -y <packages>` step, trading away its caching
+for a install mechanism with no silent-failure case. Not yet proven; needs a push to confirm.
