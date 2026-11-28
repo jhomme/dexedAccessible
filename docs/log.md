@@ -2322,4 +2322,13 @@ was listed but not actually landing on the runner. The install step itself
 (`awalsh128/cache-apt-pkgs-action@latest`) reported success regardless, meaning it can mask
 a package that didn't actually get placed. Replaced that action with a plain
 `sudo apt-get update && sudo apt-get install -y <packages>` step, trading away its caching
-for a install mechanism with no silent-failure case. Not yet proven; needs a push to confirm.
+for a install mechanism with no silent-failure case.
+
+Pushed that fix as `b1a1fa3`. The branch push went fully green on all three platforms,
+confirming the real fix. Since the old `v0.6.0` tag pointed at the broken `5a31130` and
+never actually published anything under it (the release job never ran), moved the tag:
+deleted it locally and on `origin`, recreated the same annotated tag and message on
+`b1a1fa3`, and pushed it. That tag push built all three platforms and published the GitHub
+release successfully: `DexedAccessible-0.6.0-macOS.dmg`/`.zip`, `-win.exe`/`.zip`,
+`-lnx.zip`, checksums, `Keybindings.md`, and the source tarball all present. v0.6.0 is
+actually out now.

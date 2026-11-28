@@ -1,19 +1,23 @@
 # Bookmark
 
 ## Where we are
-On `accessibility`, 2026-11-28. v0.6.0 still hasn't released: CI's Linux Build job failed on
-the `v0.6.0` tag push. First guess (pin the runner to `ubuntu-22.04`, since `ubuntu-latest`
-had drifted before and broken Linux CI once already on 2026-11-10) was wrong — pushed as
-`0688358`, failed the same way.
+On `accessibility`, 2026-11-28. v0.6.0 is actually out now. CI's Linux Build job failed on
+the first `v0.6.0` tag push; traced it down to JUCE's own `juceaide` helper tool failing to
+compile during `cmake` configure on a missing `X11/extensions/Xrandr.h` header.
+`libxrandr-dev` was already in the Linux package list but wasn't landing on the runner, and
+the install action (`awalsh128/cache-apt-pkgs-action@latest`) reported success regardless.
+Jim read the real error to me from github.com himself, since the raw log needs admin API
+access I don't have and there's no `gh` CLI here. (An earlier guess, pinning the runner to
+`ubuntu-22.04`, was wrong and didn't fix it; left in place anyway since it's a reasonable
+version.)
 
-Jim read me the real error from github.com himself rather than hand over a token (the raw
-log needs admin API access I don't have, and there's no `gh` CLI here). Real cause: JUCE's
-own `juceaide` helper tool, built automatically during `cmake` configure, failed on a
-missing `X11/extensions/Xrandr.h` header. `libxrandr-dev` was already in the Linux package
-list but wasn't actually landing on the runner, and the install action
-(`awalsh128/cache-apt-pkgs-action@latest`) reported success regardless. Replaced it with a
-plain `sudo apt-get update && sudo apt-get install -y <packages>` step. Jim approved; not
-yet committed.
+Fixed by replacing that install action with a plain `sudo apt-get update && sudo apt-get
+install -y <packages>` step, committed as `b1a1fa3`, which went fully green on all three
+platforms. Since the original `v0.6.0` tag pointed at the broken commit and never actually
+published anything, moved it: deleted the old tag, recreated the same annotated tag and
+message on `b1a1fa3`, pushed it. That tag push built clean and published the release:
+`DexedAccessible-0.6.0-macOS.dmg`/`.zip`, `-win.exe`/`.zip`, `-lnx.zip`, checksums,
+`Keybindings.md`, and the source tarball are all on the Releases page now.
 
 See docs/Plan.md and docs/log.md, 2026-11-28 entries, for full detail, including the earlier
 v0.6.0 feature work (About box fix, stale bundle version fix, four new Tab stops, the new

@@ -369,15 +369,14 @@ None of these are closed off for good; revisit any of them if Jim wants to pick 
   three history-narrative passages (the Linux CI package list's Ubuntu 26.04 incident, a
   removed Nightly-release note, and the fork's own origin sentence) out into docs/log.md or
   cut them where already logged. 147 lines, down from 169. See docs/log.md, 2026-11-28 entry.
-- [ ] Release v0.6.0: the About box version string fix, the stale bundle version fix, the
+- [x] Release v0.6.0: the About box version string fix, the stale bundle version fix, the
   four new Tab stops, and the new Command+/ operator-routing shortcut, all from earlier
   today. Bumped `CMakeLists.txt` to 0.6.0, rewrote `docs/release-notes.md` and the matching
   README.md paragraph. Local build clean, arm64 confirmed on all four targets, bundle
-  version confirmed 0.6.0 on Standalone/VST3/AU, `DexedTests` passed. Committed `5a31130`,
-  tagged and pushed `v0.6.0`. CI's Linux Build job failed on the `v0.6.0` tag push; Windows
-  and macOS both succeeded, but the release publish step was skipped as a result, so no
-  GitHub release went out. Left unchecked until a tag push actually publishes. See
-  docs/log.md, 2026-11-28 entry.
+  version confirmed 0.6.0 on Standalone/VST3/AU, `DexedTests` passed. Committed `5a31130`.
+  First tag push of `v0.6.0` hit a Linux CI failure; see the next two entries for the fix
+  and the retag onto `b1a1fa3`, which published the release successfully. See docs/log.md,
+  2026-11-28 entry.
 - [x] Pinned `build-linux` to `ubuntu-22.04`: didn't fix it. Confirmed wrong guess; real
   cause found by reading the actual job log (Jim read it to me from github.com, since the
   raw log needs admin API access I don't have): JUCE's own `juceaide` helper tool, which
@@ -385,8 +384,12 @@ None of these are closed off for good; revisit any of them if Jim wants to pick 
   `libxrandr-dev` was already in the Linux package list but wasn't actually landing on the
   runner; the install action was reporting success anyway. See docs/log.md, 2026-11-28
   entry.
-- [ ] Replaced the Linux dependency install step's `awalsh128/cache-apt-pkgs-action@latest`
+- [x] Replaced the Linux dependency install step's `awalsh128/cache-apt-pkgs-action@latest`
   with a plain `sudo apt-get update && sudo apt-get install -y <packages>` step, to fix the
-  v0.6.0 Linux CI failure above with a mechanism that can't silently skip a package. Not yet
-  confirmed; needs a push to prove it, then a tag push to get v0.6.0 actually published. See
+  v0.6.0 Linux CI failure above with a mechanism that can't silently skip a package.
+  `b1a1fa3`. Confirmed: the branch push went green on all three platforms. See docs/log.md,
+  2026-11-28 entry.
+- [x] Moved the `v0.6.0` tag from the broken `5a31130` to the fixed `b1a1fa3`, since nothing
+  had ever actually published under the old tag. Confirmed: the tag push built all three
+  platforms and published the GitHub release with all expected assets. v0.6.0 is out. See
   docs/log.md, 2026-11-28 entry.
