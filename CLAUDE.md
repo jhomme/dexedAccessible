@@ -1,19 +1,7 @@
 # Dexed Accessible
 
 A fork of asb2m10/dexed, the DX7 FM synth plugin. The long-term goal is VoiceOver and screen
-reader accessibility for the plugin UI. The user, jhomme, relies on VoiceOver and cannot use a
-mouse, so describe any UI testing as VoiceOver testing, not generic manual testing.
-
-## Communication
-
-When explaining what you want to do, are doing, or have done, or in writing any documentation
-including plans, use plain language without dumbing the content down. For example, say what
-"pr" is in plain words, but don't replace what it connotes. 
-- No bold.
-
-Use the AI No Slop skill.
-
-## What this is
+reader accessibility for the plugin UI. 
 
 Dexed is a multi-platform, multi-format FM synth plugin modeled on the Yamaha DX7, built on
 JUCE. It supports VST3, AU, CLAP, and Standalone. The synthesis engine is a C++ port of
@@ -24,34 +12,19 @@ relicense or restructure `Source/msfa`.
 ## Remotes
 
 - `origin` is `https://github.com/jhomme/dexedAccessible.git`, this fork.
-- `upstream` is `https://github.com/asb2m10/dexed.git`, the real project.
+- `upstream` is `https://github.com/asb2m10/dexed.git`, the original project.
 
 This fork broke away from the original because the original was refactored the night of this fork's initial release. We are not going back.
 
 ## Branches
 
 - `master` is the same as the original was when we forked it.
-- `fix/parameter-registration-crash`, a bug fix branch, opened as a PR upstream. See History
-  below.
+- `fix/parameter-registration-crash`, a bug fix branch, opened as a PR upstream. See
+  docs/log.md, 2026-10-02 through 2026-10-10 entries, for how that work happened, and the
+  2026-10-31 entry for how the PR was later closed.
 - `accessibility`, where the accessibility work happens, now the only actively developed
   branch. It has the crash fix work merged in directly, so it never depended on upstream
   accepting that PR.
-
-## History so far
-
-1. Vendored JUCE was upgraded to 8.0.15, which broke some API usage. See `cfab624`.
-2. That upgrade introduced a crash on any slider or control interaction, fixed in `6da8345`.
-3. Added a headless regression test suite, `DexedTests`, to catch this kind of break in CI.
-   See `d969d33` and `ea897f9`.
-4. Opened upstream PR asb2m10/dexed#534 from `fix/parameter-registration-crash`, carrying the
-   JUCE upgrade, the crash fix, and the regression test. It is open and has not been reviewed.
-5. Merged `fix/parameter-registration-crash` into `accessibility` directly, instead of waiting
-   for PR 534 to be reviewed. Upstream asb2m10/dexed moves slowly: several pull requests have
-   sat open for over a year, and others were closed without being merged after months. Treat
-   upstream review as a nice to have, never a dependency for this fork's own progress.
-6. Removed `ComboBoxAccessibilityHandlerFix` from `Source/DXComponents.h`. It was a temporary
-   workaround for a ComboBox accessibility bug, and JUCE 8.0.15 now fixes that same bug
-   internally, so the workaround was redundant.
 
 ## Build
 
@@ -171,8 +144,9 @@ and `DexedResources`.
 
 ## Plan
 
-- Accessibility work proceeds on `accessibility` now, regardless of PR 534's status upstream.
-  Upstream review is not a dependency for anything here.
+- Accessibility work proceeds on `accessibility`. Upstream asb2m10 closed PR 534 unmerged on
+  2026-10-31, after their own 1.1.0 refactor made it inapplicable; see docs/log.md for that
+  entry. Upstream review was never a dependency for anything here, and isn't now either.
 - Done: `EnvDisplay`, `PitchEnvDisplay`, and `LcdDisplay`, in `Source/DXComponents.h`, all
   have real `createAccessibilityHandler()` overrides with a live `getTitle()`, following the
   `ProgramLabelAH` pattern in `Source/ProgramListBox.h`. VoiceOver announces the envelope

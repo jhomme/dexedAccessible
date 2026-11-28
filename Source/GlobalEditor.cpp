@@ -104,7 +104,11 @@ public:
         latestRelease->setBounds(18, 531, getWidth() - 36, 30);
 
         juce::String credits = "DexedAccessible: an accessible fork of the original Dexed FM Plugin Synth\n\n"
-                            "Version " DEXED_VERSION " build date: " __DATE__ "\n"
+                            "Version " DEXED_VERSION
+#ifdef DEXED_DEV_BUILD
+                            " (dev build)"
+#endif
+                            " build date: " __DATE__ "\n"
                             "This software is released under the GPL V3\n\n"
                             "DSP Engine: orignal project (msfa) Raph Levin, enhancements Pascal Gauthier\n"
                             "UI Programming: Pascal Gauthier\n"

@@ -187,6 +187,27 @@ acceptance.md instead, and link back here.
   above. Bumped `CMakeLists.txt` to 0.5.0, rewrote `docs/release-notes.md`, the matching
   README.md paragraph, and `announcement.md` for this release's actual content. Local
   build clean, arm64 confirmed on all four targets, `DexedTests` passed.
+- [ ] Fix the panel-name announcement intermittently not firing when Tab or Shift-Tab
+  crosses into the on-screen keyboard group, from Operator 1 or the standalone-only Options
+  button; happens sometimes, not every time, more so in Logic. Found during the full
+  test-plan walkthrough, `docs/test-plan.md` section 6. Not started.
+- [x] Fix the About box's version string: it showed "DEVBUILD" and a build date instead of a
+  real version number. Found during the full test-plan walkthrough, `docs/test-plan.md`
+  section 10. A local build (no `BUILD_ID` passed) now falls back to the real project
+  version plus "(dev build)," instead of the literal word "DEVBUILD"; a CI build still shows
+  its own date-hash or tag name, unchanged. `CMakeLists.txt`, `Source/GlobalEditor.cpp`.
+  While there, also fixed a second, related bug found by the same code reading: the
+  plugin's own bundle version, separate from this About box text, was hardcoded to "0.2.0"
+  in `Source/CMakeLists.txt` and had never been bumped since v0.2.0; it now reads the same
+  project version automatically. Confirmed in a local build, 2026-11-28: the Standalone,
+  VST3, AU, and CLAP bundles all report version 0.5.0, the About box reads "Version 0.5.0
+  (dev build) build date: Nov 28 2026," build clean, arm64 confirmed on all four targets,
+  `DexedTests` passed. Not yet tested by Jim with VoiceOver, and not yet committed.
+- [x] Block Comma and Period the same way the Command-key jump shortcuts already are while
+  the cartridge library is open. Not a real bug: the block was already in place, added and
+  confirmed with VoiceOver in `e063816`, 2026-11-16. The unchecked line in
+  `docs/test-plan.md` section 7 was a mistaken mark, not a regression. Closed, 2026-11-28.
+  See deviations.md.
 
 ## accessibility-refactor branch: systematic AccessibilityHandler coverage
 
@@ -277,3 +298,12 @@ Team's `TuningTableListBoxModel`, not this project's own code. Whether VoiceOver
 reads it row by row is unknown without testing, and if it does not, fixing it is open-ended
 work affecting only users who load a custom SCL or KBM tuning file. Revisit only if someone
 actually asks for it.
+
+## Flagged, not yet described precisely
+Jim's call, 2026-11-16: wants to look into VoiceOver sometimes not pulling focus with
+something, meaning real keyboard focus moves but VoiceOver's own cursor doesn't follow it.
+Couldn't pin down which feature "it" refers to from this conversation alone, and Jim
+decided to find it again naturally while running `docs/test-plan.md`, rather than guess.
+
+- [ ] Find and describe the specific case where VoiceOver doesn't follow a real focus
+  move, once Jim reproduces it during testing. Not started.

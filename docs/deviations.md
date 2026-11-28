@@ -183,3 +183,29 @@ arm64 binary; only the real-host behavior in Reaper is unverified.
 
 Who decided: Jim, 2026-11-15. The release's own notes and README.md both say plainly that
 this fix hasn't been tested in Reaper yet, so anyone relying on it knows.
+
+## 2026-11-16: not pursuing the preset save/picker tab-order fix
+
+What changed: issue #3 also asked that the preset-saving control and the preset pickers
+sit next to each other in tab order, instead of on opposite ends of it. This was still
+listed as open after comma/period group-stepping shipped in v0.5.0. Jim decided not to do
+it.
+
+Why: Jim's call; no reason given beyond deciding to drop it. He may revisit it later if it
+starts bothering him enough in actual use.
+
+Who decided: Jim, 2026-11-16.
+
+## 2026-11-28: closing the "Comma/Period not blocked in cartridge library" item as not a bug
+
+What changed: the full `docs/test-plan.md` walkthrough on 2026-11-17 left that line
+unchecked and Plan.md recorded it as a real, unfixed bug. Checking the code found the block
+was already there: `PluginEditor.cpp`'s cartridge-library key handling already blocks Comma
+and Period, added and confirmed with VoiceOver in the same 2026-11-16 commit that shipped
+comma/period group-stepping (`e063816`). Jim decided the test-plan line was mistakenly
+marked, not a real regression, and closed it without changing code.
+
+Why: Jim's call, after being asked directly whether he'd actually seen it fail or just
+hadn't retested that one line.
+
+Who decided: Jim, 2026-11-28.

@@ -1,6 +1,45 @@
 # Bookmark
 
 ## Where we are
+On `accessibility`, 2026-11-17. Jim ran the full `docs/test-plan.md` walkthrough himself, in
+both the standalone app and Logic (VST3 and AU), and filled in a result and note for almost
+every check. Most of it passed clean, including every Command-key jump shortcut, the whole
+cartridge library flow, and Function Settings.
+
+Reviewed his results and found two real bugs. One is still open, unchecked in
+`docs/Plan.md`: the panel-name announcement from the `GroupAnnouncer` work sometimes
+doesn't fire when Tab or Shift-Tab crosses into the on-screen keyboard group, more so in
+Logic. Not fixed yet.
+
+The other, the About box showing "DEVBUILD" and a build date instead of a real version
+number, is fixed as of 2026-11-28, pending Jim's VoiceOver test. A local build now falls
+back to the real project version plus "(dev build)" instead of the literal word
+"DEVBUILD"; CI builds are unchanged. Also fixed a second, related bug found along the way:
+the plugin's own bundle version was hardcoded to "0.2.0" in `Source/CMakeLists.txt` and
+never bumped since v0.2.0; it now tracks the project version automatically. Confirmed in a
+local build: all four targets report 0.5.0, build clean, arm64 confirmed, `DexedTests`
+passed. Not yet committed.
+
+A third item from that walkthrough, Comma/Period not being blocked in the cartridge
+library, turned out not to be a real bug: the code already blocks both keys there, added
+and confirmed with VoiceOver on 2026-11-16. The test-plan line was mistakenly left
+unchecked. Closed, 2026-11-28. See deviations.md.
+
+Checked off one item that was really a duplicate: `docs/test-plan.md` line 206, arrowing
+past the cartridge library's last control, holds true using VoiceOver's own navigation, the
+same result as the item above it; not separately confirmed for plain arrow keys.
+
+A few other things came up in Jim's notes that aren't bugs yet, just open questions: whether
+the on-screen keyboard's two scroll buttons are supposed to block VoiceOver's interact
+command from going "into" the group (section 4), and whether the LCD readout and the
+algorithm routing diagram being skipped entirely by Tab (section 2) match what was actually
+intended, since both are reachable another way (a shortcut, or VoiceOver's own navigation)
+but not by Tab.
+
+Nothing from this session is committed. `docs/test-plan.md` and `docs/Plan.md` both have
+uncommitted edits.
+
+## Before that
 On `accessibility`, 2026-11-16, building comma/period group-stepping from issue #3. Jim's
 spec: Comma jumps to the previous named panel, Period to the next, landing on the panel's
 first control. Cycles through Operator 1 through 6, Global Parameters, and the on-screen
@@ -28,7 +67,15 @@ Committed `e063816`, pushed. Preparing v0.5.0 to carry this: bumped `CMakeLists.
 `announcement.md`. Local build clean, arm64 confirmed on all four targets, `DexedTests`
 passed. Not yet tagged or pushed.
 
-Still open from issue #3 after this: the preset save/picker tab-order fix, not started.
+Issue #3 closed on GitHub, with a thank-you comment to Alex (hmc6505), who suggested and
+helped test this feature. The preset save/picker tab-order fix he also raised: Jim's call,
+2026-11-16, not pursuing it. See deviations.md.
+
+Jim asked to flag that VoiceOver sometimes doesn't follow a real focus move, but couldn't
+pin down which feature "it" refers to during this conversation. Wrote `docs/test-plan.md`,
+a full numbered walkthrough of everything built so far, so Jim can run it himself and
+rediscover the exact case while testing, rather than guess at it now. See `docs/Plan.md`'s
+"Flagged, not yet described precisely" section.
 
 ## Before that
 Released v0.4.0 from `accessibility`, 2026-11-15: the whole accessibility-refactor batch
@@ -148,20 +195,24 @@ by reading Surge's own docs; building the same here would mean a new popup compo
 JUCE's own built-in slider text box is reportedly hard to make accessible.
 
 ## What's next
-1. Get Jim set up to test the CLAP parameter fix in Reaper, then commit it if it works.
-2. Look into the Reaper-crash-on-close half of issue #1.
-3. Design comma/period group-stepping for issue #3, and the preset save/picker tab-order fix
-   it also asked for.
-4. Jim keeps adding accessibility problems to `docs/0.3.0.md` as he finds them. Nothing in
+1. Fix the three bugs found during the `docs/test-plan.md` walkthrough: the intermittent
+   keyboard-group announcement, the About box's version string, and Comma/Period not being
+   blocked in the cartridge library. See `docs/Plan.md`.
+2. Settle the open questions from the same walkthrough: whether the on-screen keyboard's
+   interact-command behavior is intended, and whether Tab skipping the LCD readout and the
+   algorithm routing diagram entirely matches what was actually intended.
+3. Get Jim set up to test the CLAP parameter fix in Reaper, then commit it if it works.
+4. Look into the Reaper-crash-on-close half of issue #1.
+5. Jim keeps adding accessibility problems to `docs/0.3.0.md` as he finds them. Nothing in
    that list gets built until he says so.
-5. Send the announcement (announcement.md, gitignored, not committed) now that v0.2.0 is
+6. Send the announcement (announcement.md, gitignored, not committed) now that v0.2.0 is
    confirmed real. Still sitting unsent.
-6. Track two, still not started: branch off `accessibility` and build a standalone Dexed
+7. Track two, still not started: branch off `accessibility` and build a standalone Dexed
    user guide from the "mixed" and "fully relevant" sections in
    `docs/dx7-manual-hardware-sections.md`, with a glossary for newcomers to synthesis.
-7. Jim said he'll get a real Apple Developer Certificate "soon," which would let future Mac
+8. Jim said he'll get a real Apple Developer Certificate "soon," which would let future Mac
    releases be signed, removing the Gatekeeper warning. Not scheduled yet.
-8. Better documentation overall, beyond Keybindings.md, is a planned future item. Not
+9. Better documentation overall, beyond Keybindings.md, is a planned future item. Not
    scheduled yet.
 
 ## Not pursuing an upstream PR for now

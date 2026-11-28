@@ -2036,3 +2036,50 @@ unconfirmed, since nothing before now had reason to land real focus on the keybo
 right before one of those closes. Built all four targets clean, confirmed arm64 on each.
 Jim confirmed fixed: the full backward cycle through every panel, including the keyboard,
 now works. Not yet committed.
+
+## 2026-11-28: closed the Comma/Period cartridge-library item as mistakenly flagged
+
+Jim asked whether the Comma/Period-not-blocked item from the 2026-11-17 test-plan walkthrough
+was a real bug or just something he'd said. Checked `PluginEditor.cpp`'s cartridge-library key
+handling: the block for Comma and Period while `cartManagerCover.isVisible()` was already
+there, added in the same commit that shipped comma/period group-stepping, `e063816`,
+2026-11-16, whose own commit message says it was confirmed with VoiceOver that day, cartridge
+block included.
+
+Flagged the contradiction to Jim rather than assuming either side: the code already blocks
+it, confirmed working the day before, but the walkthrough the next day left that exact line
+unchecked and Plan.md recorded it as broken. Asked him directly whether he'd actually seen it
+jump between panels or just hadn't retested that line. He decided it was a mistaken mark, not
+a regression, and closed it without touching code. Updated `docs/test-plan.md`, `docs/Plan.md`,
+`BOOKMARK.md`, and `docs/deviations.md` to reflect that.
+
+## 2026-11-28: fixed the About box version string, and a related stale bundle version
+
+Fixed the About box bug from the 2026-11-17 test-plan walkthrough: a local build (no
+`BUILD_ID` passed, the kind this project's own Build instructions describe) defined
+`DEXED_ID` as the literal word `DEVBUILD`, so the About box read "Version DEVBUILD build
+date: ...". CI builds were never affected, since `.github/workflows/project-pipeline.yml`
+always passes `-DBUILD_ID`, a date-hash on branch pushes or the tag name on a release.
+
+Changed `CMakeLists.txt` so a local build falls back to `${PROJECT_VERSION}`, the same
+0.5.0 that's bumped with every release, instead of the placeholder string, and added a new
+`DEXED_DEV_BUILD` define alongside it. In `Source/GlobalEditor.cpp`, the About box text now
+appends " (dev build)" when that define is set, asked of Jim first since it changes what
+VoiceOver reads: Jim chose showing the suffix over a bare version number, so a local build
+can't be mistaken for an official release at a glance.
+
+While reading that code, found a second, related bug, not the one reported: `Source/CMakeLists.txt`
+line 16 hardcoded the plugin's own bundle version, separate from this custom-drawn About box
+text, to `"0.2.0"`, the version at the time of the rename to DexedAccessible, 2026-11-01. It
+was never bumped through v0.3.0, v0.4.0, or v0.5.0, so every release's installer baked in a
+wrong bundle version into the AU/VST3/Info.plist. Flagged it to Jim before touching it; he
+asked to fix it now rather than log it for later. Changed that line to `"${PROJECT_VERSION}"`,
+inherited from the top-level `CMakeLists.txt`'s `project()` call, so it can't go stale again.
+
+Built locally, confirmed with `PlistBuddy`: the Standalone and VST3 bundles both now report
+`CFBundleShortVersionString` 0.5.0. Confirmed with `strings` that the About box text reads
+"Version 0.5.0 (dev build) build date: Nov 28 2026". All four targets, Standalone, VST3, AU,
+CLAP, are arm64. `DexedTests` passed. The local build's own `COPY_PLUGIN_AFTER_BUILD` setting
+copied the new binaries over Jim's existing dev copies in `~/Library/Audio/Plug-Ins`
+automatically, the same as every other local build in this project; not a separate install
+decision. Not yet tested by Jim with VoiceOver, not yet committed.
